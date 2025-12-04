@@ -96,6 +96,9 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
                             </div>
                             <button type="submit" class="btn btn-primary w-100">Register</button>
                         </form>
+                        <div class="text-center mt-3">
+                            <a href="login.php">Already have an account? Login Here</a>
+                        </div>
                     </div>
                 </div>
             </div>

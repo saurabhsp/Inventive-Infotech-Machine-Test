@@ -26,19 +26,39 @@ if (isset($_POST['save'])) {
 }
 
 // ---- DELETE ----
-if (isset($_GET['delete'])) {
-    $deleteId = $_GET['delete'];
-    mysqli_query($conn, "DELETE FROM designations WHERE id=$deleteId");
-    $success = "Designation deleted successfully!";
+// ---- Delete mode ----
+if (isset($_POST['delete'])) {
+    $deleteId = $_POST['delete'];
+
+    // Check if this designation is assigned to any employee
+    $checkUse = mysqli_query($conn, "SELECT emp_name FROM employees WHERE designation_id = $deleteId");
+
+    if (mysqli_num_rows($checkUse) > 0) {
+
+        $empNames = [];
+        while ($row = mysqli_fetch_assoc($checkUse)) {
+            $empNames[] = $row['emp_name'];
+        }
+
+        $empList = implode(", ", $empNames);
+        $error = "Unable to delete! This designation is assigned to employees: $empList.";
+
+    } else {
+        mysqli_query($conn, "DELETE FROM designations WHERE id=$deleteId");
+        $success = "Designation deleted successfully!";
+    }
 }
 
-// ---- EDIT mode ----
-if (isset($_GET['edit'])) {
-    $editId = $_GET['edit'];
+
+
+
+if (isset($_POST['edit'])) {
+    $editId = $_POST['edit'];
     $data = mysqli_fetch_assoc(mysqli_query($conn, "SELECT * FROM designations WHERE id=$editId"));
-    $title = $data['title'];
+$title = $data['title'];
     $isEdit = true;
 }
+
 
 // ---- LIST ----
 $designations = mysqli_query($conn, "SELECT * FROM designations ORDER BY id DESC");
@@ -114,11 +134,18 @@ $designations = mysqli_query($conn, "SELECT * FROM designations ORDER BY id DESC
                         <td><?= $i++ ?></td>
                         <td><?= $row['title'] ?></td>
                         <td><?= date("d-m-Y", strtotime($row['created_at'])) ?></td>
-                        <td>
-                            <a href="index.php?edit=<?= $row['id'] ?>" class="btn btn-sm btn-warning">Edit</a>
-                            <a href="index.php?delete=<?= $row['id'] ?>" class="btn btn-sm btn-danger"
-                               onclick="return confirm('Are you sure?')">Delete</a>
-                        </td>
+                         <td>
+    <form method="POST" style="display:inline;">
+        <input type="hidden" name="edit" value="<?= $row['id'] ?>">
+        <button type="submit" class="btn btn-sm btn-warning">Edit</button>
+    </form>
+
+    <form method="POST" style="display:inline;" onsubmit="return confirm('Are you sure?')">
+        <input type="hidden" name="delete" value="<?= $row['id'] ?>">
+        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+    </form>
+</td>
+
                     </tr>
                 <?php } ?>
                 </tbody>

@@ -19,7 +19,7 @@ if (isset($_POST['save'])) {
         if ($id) { // UPDATE
             mysqli_query($conn, "UPDATE departments SET name='$deptName' WHERE id=$id");
             $success = "Department updated successfully!";
-        } else { 
+        } else {
             // Check duplicate
             $check = mysqli_query($conn, "SELECT * FROM departments WHERE name = '$deptName'");
             if (mysqli_num_rows($check) > 0) {
@@ -34,19 +34,44 @@ if (isset($_POST['save'])) {
 }
 
 // ---- DELETE ----
-if (isset($_GET['delete'])) {
-    $deleteId = $_GET['delete'];
-    mysqli_query($conn, "DELETE FROM departments WHERE id=$deleteId");
-    $success = "Department deleted successfully!";
+// if (isset($_GET['delete'])) {
+//     $deleteId = $_GET['delete'];
+//     mysqli_query($conn, "DELETE FROM departments WHERE id=$deleteId");
+//     $success = "Department deleted successfully!";
+// }
+
+// ---- Delete mode ----
+if (isset($_POST['delete'])) {
+    $deleteId = $_POST['delete'];
+
+    // Check if this department is assigned to any employee
+    $checkUse = mysqli_query($conn, "SELECT emp_name FROM employees WHERE department_id = $deleteId");
+
+    if (mysqli_num_rows($checkUse) > 0) {
+
+        $empNames = [];
+        while ($row = mysqli_fetch_assoc($checkUse)) {
+            $empNames[] = $row['emp_name'];
+        }
+
+        $empList = implode(", ", $empNames);
+        $error = "Unable to delete! This department is assigned to employees: $empList.";
+        
+    } else {
+        mysqli_query($conn, "DELETE FROM departments WHERE id=$deleteId");
+        $success = "Department deleted successfully!";
+    }
 }
 
-// ---- EDIT mode ----
-if (isset($_GET['edit'])) {
-    $editId = $_GET['edit'];
+
+
+if (isset($_POST['edit'])) {
+    $editId = $_POST['edit'];
     $data = mysqli_fetch_assoc(mysqli_query($conn, "SELECT * FROM departments WHERE id=$editId"));
     $deptName = $data['name'];
     $isEdit = true;
 }
+
 
 // ---- LIST ----
 $departments = mysqli_query($conn, "SELECT * FROM departments ORDER BY id DESC");
@@ -127,10 +152,17 @@ $departments = mysqli_query($conn, "SELECT * FROM departments ORDER BY id DESC")
                                 <td><?= $i++ ?></td>
                                 <td><?= $row['name'] ?></td>
                                 <td>
-                                    <a href="index.php?edit=<?= $row['id'] ?>" class="btn btn-sm btn-warning">Edit</a>
-                                    <a href="index.php?delete=<?= $row['id'] ?>" class="btn btn-sm btn-danger"
-                                        onclick="return confirm('Are you sure?')">Delete</a>
+                                    <form method="POST" style="display:inline;">
+                                        <input type="hidden" name="edit" value="<?= $row['id'] ?>">
+                                        <button type="submit" class="btn btn-sm btn-warning">Edit</button>
+                                    </form>
+
+                                    <form method="POST" style="display:inline;" onsubmit="return confirm('Are you sure?')">
+                                        <input type="hidden" name="delete" value="<?= $row['id'] ?>">
+                                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                    </form>
                                 </td>
+
                             </tr>
                         <?php } ?>
                     </tbody>

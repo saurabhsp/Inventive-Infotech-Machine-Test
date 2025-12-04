@@ -83,11 +83,16 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
                         </div>
                         <button type="submit" class="btn btn-success w-100">Login</button>
                     </form>
-
+  <div class="text-center mt-3">
+        <a href="register.php">Don't have an account? Register here.</a>
+    </div>
                 </div>
             </div>
         </div>
     </div>
+
+  
+
 </div>
 </body>
 </html>
